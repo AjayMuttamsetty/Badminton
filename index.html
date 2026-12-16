@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Badminton Doubles Scorecard</title>
+  <meta name="description" content="Offline badminton doubles tournament scorecard: round robin, live standings with net run rate, semifinals and final.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#EDF2EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1511" media="(prefers-color-scheme: dark)">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Badminton">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="Badminton scorecard, back to top">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 512 512" width="24" height="24">
+            <g transform="translate(256 256) rotate(35) scale(1.5) translate(0 16.5)">
+              <path fill="#C8F04B" d="M-34 44-108-130a27 27 0 0 1 54 0 27 27 0 0 1 54 0 27 27 0 0 1 54 0 27 27 0 0 1 54 0L34 44Z"/>
+              <path fill="none" stroke="#0A3528" stroke-width="9" d="M0 44v-196M-17 44l-37-179M17 44l37-179M-60-14H60"/>
+              <circle cx="0" cy="78" r="46" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#teams">Teams</a>
+        <a href="#matches">Matches</a>
+        <a href="#table">Table</a>
+        <a href="#finals">Finals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <p class="storage-warning" id="storage-warning" role="alert" hidden>
+      This browser is blocking storage, so scores can't be saved on this device and will be lost when the app closes.
+    </p>
+
+    <!-- Hero: court scoreboard -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="court-lines" aria-hidden="true">
+        <i class="line-outer"></i>
+        <i class="line-side line-side-top"></i>
+        <i class="line-side line-side-bottom"></i>
+        <i class="line-long line-long-left"></i>
+        <i class="line-long line-long-right"></i>
+        <i class="line-service line-service-left"></i>
+        <i class="line-service line-service-right"></i>
+        <i class="line-centre line-centre-left"></i>
+        <i class="line-centre line-centre-right"></i>
+        <i class="line-net"></i>
+      </div>
+      <div class="hero-body">
+        <p class="hero-eyebrow"><span>Doubles tournament</span></p>
+        <h1 class="hero-title" id="hero-title"><span>Badminton</span> <span>Scorecard</span></h1>
+        <p class="hero-sub"><span id="hero-sub"></span></p>
+        <div class="scoreboard" id="hero-board"></div>
+      </div>
+    </section>
+
+    <!-- Teams -->
+    <section class="section" id="teams" aria-labelledby="teams-title">
+      <div class="section-head">
+        <h2 class="section-title" id="teams-title">Teams</h2>
+        <p class="section-note" id="teams-summary"></p>
+      </div>
+
+      <div class="card setup-card">
+        <div class="setup-row" id="count-row">
+          <label class="field-label" for="team-count">Number of teams</label>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" data-act="count-dec" aria-label="One team fewer">&minus;</button>
+            <input class="stepper-input" id="team-count" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-describedby="count-hint">
+            <button type="button" class="stepper-btn" data-act="count-inc" aria-label="One team more">+</button>
+          </div>
+          <p class="field-hint" id="count-hint">2 to 12 doubles pairs</p>
+        </div>
+        <div class="setup-row">
+          <span class="field-label" id="format-label">Match format</span>
+          <div class="segmented" role="group" aria-labelledby="format-label">
+            <button type="button" class="seg" data-act="format" data-format="1">Single game</button>
+            <button type="button" class="seg" data-act="format" data-format="3">Best of 3</button>
+          </div>
+          <p class="field-hint" id="format-hint"></p>
+        </div>
+      </div>
+
+      <div class="team-grid" id="team-grid"></div>
+      <div class="actions" id="team-actions"></div>
+    </section>
+
+    <!-- Round robin -->
+    <section class="section" id="matches" aria-labelledby="matches-title">
+      <div class="section-head">
+        <h2 class="section-title" id="matches-title">Round robin</h2>
+        <p class="section-note" id="matches-summary"></p>
+      </div>
+      <div id="matches-body"></div>
+    </section>
+
+    <!-- Standings + chart -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="section-head">
+        <h2 class="section-title" id="table-title">Standings</h2>
+        <label class="check">
+          <input type="checkbox" id="nrr-toggle">
+          <span>Include net run rate</span>
+        </label>
+      </div>
+      <div class="table-layout">
+        <div id="standings-body"></div>
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3 class="card-title" id="chart-title">Points scored vs conceded</h3>
+            <div class="segmented segmented-sm" role="group" aria-label="Chart view">
+              <button type="button" class="seg" data-act="chart-view" data-view="points">Points</button>
+              <button type="button" class="seg" data-act="chart-view" data-view="wins">Wins</button>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="swatch swatch-scored"></i><span id="legend-a">Scored</span></span>
+            <span><i class="swatch swatch-conceded"></i><span id="legend-b">Conceded</span></span>
+          </div>
+          <div class="chart" id="chart-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Knockouts -->
+    <section class="section" id="finals" aria-labelledby="finals-title">
+      <div class="section-head">
+        <h2 class="section-title" id="finals-title">Semifinals &amp; final</h2>
+        <label class="check" id="third-wrap" hidden>
+          <input type="checkbox" id="third-toggle">
+          <span>Play a 3rd-place match</span>
+        </label>
+      </div>
+      <div id="finals-body"></div>
+    </section>
+
+    <!-- Reset -->
+    <section class="section" id="next" aria-labelledby="next-title">
+      <div class="section-head">
+        <h2 class="section-title" id="next-title">Next tournament</h2>
+      </div>
+      <div class="card reset-card">
+        <p class="reset-text">Finished, or want a different number of teams? Starting over clears every team, player name and score saved on this device.</p>
+        <div class="actions" id="reset-idle">
+          <button type="button" class="btn btn-primary" data-act="reset-ask">Start over / new tournament</button>
+        </div>
+        <div class="reset-confirm" id="reset-confirm" hidden>
+          <p class="reset-question" id="reset-question">Clear all teams and scores? This can't be undone.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-danger" data-act="reset-yes">Yes, start over</button>
+            <button type="button" class="btn btn-ghost" data-act="reset-no">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="wrap noscript">This scorecard needs JavaScript turned on.</p></noscript>
+</body>
+</html>
